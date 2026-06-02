@@ -27,7 +27,7 @@ locals {
   openai_models = {
     gpt4o = {
       name     = "gpt-4o"
-      version  = "2024-08-06"
+      version  = "2024-11-20"
       capacity = 20
     }
     embedding = {

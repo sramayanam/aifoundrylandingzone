@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.5"
+  required_version = ">= 1.12.0"
 
   required_providers {
     azurerm = {
@@ -8,7 +8,7 @@ terraform {
     }
     azapi = {
       source  = "azure/azapi"
-      version = "~> 1.15"
+      version = "~> 2.5"
     }
     time = {
       source  = "hashicorp/time"
@@ -40,12 +40,6 @@ provider "azurerm" {
     }
   }
   subscription_id = var.subscription_id_resources
-}
-
-provider "azurerm" {
-  alias           = "infra"
-  subscription_id = var.subscription_id_infra
-  features {}
 }
 
 provider "azapi" {
@@ -153,7 +147,7 @@ resource "azurerm_storage_account" "main" {
 
 # AI Search service for vector storage
 resource "azapi_resource" "ai_search" {
-  type                      = "Microsoft.Search/searchServices@2023-11-01"
+  type                      = "Microsoft.Search/searchServices@2025-05-01"
   name                      = "${local.resource_prefix}-search"
   parent_id                 = data.azurerm_resource_group.main.id
   location                  = data.azurerm_resource_group.main.location

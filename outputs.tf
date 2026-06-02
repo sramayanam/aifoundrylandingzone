@@ -44,7 +44,7 @@ output "ai_search" {
 
 # AI Foundry Outputs
 output "ai_foundry" {
-  description = "AI Foundry account information"
+  description = "Microsoft Foundry account information"
   value = {
     id               = azapi_resource.ai_foundry.id
     name             = azapi_resource.ai_foundry.name
@@ -55,7 +55,7 @@ output "ai_foundry" {
 
 # AI Foundry Project Outputs
 output "ai_foundry_project" {
-  description = "AI Foundry project information"
+  description = "Microsoft Foundry project information"
   value = {
     id           = azapi_resource.ai_foundry_project.id
     name         = azapi_resource.ai_foundry_project.name
@@ -68,17 +68,17 @@ output "ai_foundry_project" {
 output "openai_deployment" {
   description = "OpenAI deployment information"
   value = {
-    id            = azurerm_cognitive_deployment.aifoundry_deployment_gpt_4o.id
-    name          = azurerm_cognitive_deployment.aifoundry_deployment_gpt_4o.name
-    model_name    = azurerm_cognitive_deployment.aifoundry_deployment_gpt_4o.model[0].name
-    model_version = azurerm_cognitive_deployment.aifoundry_deployment_gpt_4o.model[0].version
+    id            = azapi_resource.aifoundry_deployment_gpt_4o.id
+    name          = "gpt-4o"
+    model_name    = "gpt-4o"
+    model_version = "2024-11-20"
     endpoint      = "https://${azapi_resource.ai_foundry.name}.cognitiveservices.azure.com/"
   }
 }
 
 # Connection Information Outputs
 output "connections" {
-  description = "AI Foundry project connections"
+  description = "Microsoft Foundry project connections"
   value = {
     storage_connection = {
       id   = azapi_resource.conn_storage.id
@@ -120,14 +120,14 @@ output "rbac" {
 
 # Deployment Summary
 output "deployment_summary" {
-  description = "Summary of the simplified AI Foundry deployment"
+  description = "Summary of the Microsoft Foundry deployment"
   value = {
-    deployment_type         = "NoCapabilityHosts"
+    deployment_type         = "Microsoft Foundry - Simplified"
     ai_foundry_account_name = azapi_resource.ai_foundry.name
     ai_foundry_project_name = azapi_resource.ai_foundry_project.name
     storage_account_name    = azurerm_storage_account.storage_account.name
     ai_search_endpoint      = "https://${azapi_resource.ai_search.name}.search.windows.net/"
-    openai_deployment_name  = azurerm_cognitive_deployment.aifoundry_deployment_gpt_4o.name
+    openai_deployment_name  = "gpt-4o"
 
     # Private endpoint information (if enabled)
     private_endpoints_enabled = var.enable_private_endpoints
@@ -214,12 +214,12 @@ output "application_integration" {
     project_principal_id = azapi_resource.ai_foundry_project.output.identity.principalId
 
     # Model deployment
-    openai_deployment_name = azurerm_cognitive_deployment.aifoundry_deployment_gpt_4o.name
-    openai_model_name      = azurerm_cognitive_deployment.aifoundry_deployment_gpt_4o.model[0].name
-    openai_model_version   = azurerm_cognitive_deployment.aifoundry_deployment_gpt_4o.model[0].version
+    openai_deployment_name = "gpt-4o"
+    openai_model_name      = "gpt-4o"
+    openai_model_version   = "2024-11-20"
 
-    # Simplified deployment notes
-    deployment_notes = "This is a simplified AI Foundry deployment without capability hosts. Use standard Azure AI SDK for integration."
+    # Integration notes
+    deployment_notes = "Use the Microsoft Foundry SDK (azure-ai-projects) or Azure AI SDK for application integration."
   }
 }
 
@@ -229,7 +229,7 @@ output "terraform_state" {
   value = {
     terraform_version = ">=1.10.0"
     provider_versions = {
-      azapi   = "~>2.3"
+      azapi   = "~>2.5"
       azurerm = "~>4.30"
       time    = "~>0.12"
       random  = "~>3.6"

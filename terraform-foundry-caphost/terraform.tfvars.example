@@ -2,9 +2,8 @@
 project_name = "aifoundry"
 environment  = "dev"
 
-# Azure subscription IDs
+# Azure subscription ID
 subscription_id_resources = "aa8123d8-cdcc-443a-a2a1-a0ed191da95c"  # Workload subscription
-subscription_id_infra     = "{SUBSCRIPTION_ID}"  # Infrastructure subscription
 
 # Resource group for workload resources
 resource_group_name_resources = "rg-agents-secured-caphost"

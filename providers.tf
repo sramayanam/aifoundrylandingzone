@@ -7,11 +7,6 @@ provider "azapi" {
   subscription_id = var.subscription_id_resources
 }
 
-provider "azapi" {
-  alias           = "infra_subscription"
-  subscription_id = var.subscription_id_infra
-}
-
 provider "azurerm" {
   subscription_id = var.subscription_id_resources
   features {}

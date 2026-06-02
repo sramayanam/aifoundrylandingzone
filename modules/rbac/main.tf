@@ -1,15 +1,28 @@
 # =============================================================================
-# RBAC Module - Simplified Role-Based Access Control (No Cosmos DB)
+# RBAC Module - Microsoft Foundry Role-Based Access Control
+# =============================================================================
+# Uses Foundry-specific RBAC roles per official documentation:
+# https://learn.microsoft.com/azure/foundry/concepts/rbac-foundry
+#
+# NOTE: Foundry roles were recently renamed. Using role definition GUIDs
+# (not names) as recommended during the rename rollout period.
 # =============================================================================
 
 # Data source for current configuration
 data "azurerm_client_config" "current" {}
 
+locals {
+  # Microsoft Foundry built-in role definition GUIDs
+  # Use GUIDs to avoid issues during the role rename rollout
+  foundry_user_role_id  = "/providers/Microsoft.Authorization/roleDefinitions/53ca6127-db72-4b80-b1b0-d745d6d5456d"
+  foundry_owner_role_id = "/providers/Microsoft.Authorization/roleDefinitions/c883944f-8b7b-4483-af10-35834be79c4a"
+}
+
 # =============================================================================
-# AI Foundry Account Roles for Core Services (Account-level managed identity)
+# Foundry Account Roles for Core Services (Account-level managed identity)
 # =============================================================================
 
-# Storage Blob Data Contributor role for AI Foundry account
+# Storage Blob Data Contributor role for Foundry account
 resource "azurerm_role_assignment" "storage_blob_data_contributor_ai_foundry_account" {
   name                 = uuidv5("dns", "${var.ai_foundry_account_name}${var.ai_foundry_account_principal_id}${var.storage_account_name}storageblobdatacontributor")
   scope                = var.storage_account_id
@@ -17,7 +30,7 @@ resource "azurerm_role_assignment" "storage_blob_data_contributor_ai_foundry_acc
   principal_id         = var.ai_foundry_account_principal_id
 }
 
-# Search Service Contributor role for AI Foundry account
+# Search Service Contributor role for Foundry account
 resource "azurerm_role_assignment" "search_service_contributor_ai_foundry_account" {
   name                 = uuidv5("dns", "${var.ai_foundry_account_name}${var.ai_foundry_account_principal_id}${var.search_service_name}searchservicecontributor")
   scope                = var.search_service_id
@@ -26,10 +39,19 @@ resource "azurerm_role_assignment" "search_service_contributor_ai_foundry_accoun
 }
 
 # =============================================================================
-# AI Foundry Project Roles for Core Services
+# Foundry Project Roles for Core Services
 # =============================================================================
 
-# Storage Blob Data Contributor role for AI Foundry project
+# Foundry User role for project managed identity on account (minimum requirement)
+# Per docs: "Assign the Foundry User role on your Foundry resource to your project's managed identity"
+resource "azurerm_role_assignment" "foundry_user_project_on_account" {
+  name               = uuidv5("dns", "${var.ai_foundry_project_name}${var.ai_foundry_project_principal_id}${var.ai_foundry_account_name}foundryuser")
+  scope              = var.ai_foundry_account_id
+  role_definition_id = local.foundry_user_role_id
+  principal_id       = var.ai_foundry_project_principal_id
+}
+
+# Storage Blob Data Contributor role for Foundry project
 resource "azurerm_role_assignment" "storage_blob_data_contributor_ai_foundry_project" {
   name                 = uuidv5("dns", "${var.ai_foundry_project_name}${var.ai_foundry_project_principal_id}${var.storage_account_name}storageblobdatacontributor")
   scope                = var.storage_account_id
@@ -37,7 +59,7 @@ resource "azurerm_role_assignment" "storage_blob_data_contributor_ai_foundry_pro
   principal_id         = var.ai_foundry_project_principal_id
 }
 
-# Search Index Data Contributor role for AI Foundry project
+# Search Index Data Contributor role for Foundry project
 resource "azurerm_role_assignment" "search_index_data_contributor_ai_foundry_project" {
   name                 = uuidv5("dns", "${var.ai_foundry_project_name}${var.ai_foundry_project_principal_id}${var.search_service_name}searchindexdatacontributor")
   scope                = var.search_service_id
@@ -45,7 +67,7 @@ resource "azurerm_role_assignment" "search_index_data_contributor_ai_foundry_pro
   principal_id         = var.ai_foundry_project_principal_id
 }
 
-# Search Service Contributor role for AI Foundry project
+# Search Service Contributor role for Foundry project
 resource "azurerm_role_assignment" "search_service_contributor_ai_foundry_project" {
   name                 = uuidv5("dns", "${var.ai_foundry_project_name}${var.ai_foundry_project_principal_id}${var.search_service_name}searchservicecontributor")
   scope                = var.search_service_id
@@ -53,7 +75,7 @@ resource "azurerm_role_assignment" "search_service_contributor_ai_foundry_projec
   principal_id         = var.ai_foundry_project_principal_id
 }
 
-# Storage Blob Data Owner role for AI Foundry project (simplified without complex conditions)
+# Storage Blob Data Owner role for Foundry project
 resource "azurerm_role_assignment" "storage_blob_data_owner_ai_foundry_project" {
   name                 = uuidv5("dns", "${var.ai_foundry_project_name}${var.ai_foundry_project_principal_id}${var.storage_account_name}storageblobdataowner")
   scope                = var.storage_account_id
@@ -105,7 +127,7 @@ resource "azurerm_role_assignment" "additional_key_vault_users" {
 # Optional: Reader roles for monitoring and troubleshooting
 # =============================================================================
 
-# Reader role for AI Foundry project on the resource group (optional)
+# Reader role for Foundry project on the resource group (optional)
 resource "azurerm_role_assignment" "ai_foundry_resource_group_reader" {
   count = var.environment == "dev" ? 1 : 0 # Only in dev environment for troubleshooting
 
@@ -116,8 +138,20 @@ resource "azurerm_role_assignment" "ai_foundry_resource_group_reader" {
 }
 
 # =============================================================================
-# Platform Admin Users - Essential Permissions Only
+# Platform Admin Users - Foundry Owner Role + Data Plane Access
+# Per docs: "Don't assign built-in roles that start with Cognitive Services"
+# Platform admins get Foundry Owner for full Foundry access
 # =============================================================================
+
+# Foundry Owner role for platform admin users (Foundry account scope)
+# Grants: Create projects/accounts, build & develop, role assignments, manage models, publish agents
+resource "azurerm_role_assignment" "platform_admin_users_foundry_owner_account" {
+  for_each = toset(var.platform_admin_user_object_ids)
+
+  scope              = var.ai_foundry_account_id
+  role_definition_id = local.foundry_owner_role_id
+  principal_id       = each.value
+}
 
 # Storage Blob Data Contributor role for platform admin users
 resource "azurerm_role_assignment" "platform_admin_users_storage_blob_data_contributor" {
@@ -128,7 +162,7 @@ resource "azurerm_role_assignment" "platform_admin_users_storage_blob_data_contr
   principal_id         = each.value
 }
 
-# Storage Blob Data Owner role for platform admin users (simplified)
+# Storage Blob Data Owner role for platform admin users
 resource "azurerm_role_assignment" "platform_admin_users_storage_blob_data_owner" {
   for_each = toset(var.platform_admin_user_object_ids)
 
@@ -155,43 +189,6 @@ resource "azurerm_role_assignment" "platform_admin_users_search_service_contribu
   principal_id         = each.value
 }
 
-# Cognitive Services User role for platform admin users (AI Foundry Account)
-# This role is essential for users to interact with AI services
-resource "azurerm_role_assignment" "platform_admin_users_cognitive_services_user_account" {
-  for_each = toset(var.platform_admin_user_object_ids)
-
-  scope                = var.ai_foundry_account_id
-  role_definition_name = "Cognitive Services User"
-  principal_id         = each.value
-}
-
-# Cognitive Services User role for platform admin users (AI Foundry Project)
-resource "azurerm_role_assignment" "platform_admin_users_cognitive_services_user_project" {
-  for_each = toset(var.platform_admin_user_object_ids)
-
-  scope                = var.ai_foundry_project_id
-  role_definition_name = "Cognitive Services User"
-  principal_id         = each.value
-}
-
-# Azure AI User role for platform admin users (AI Foundry Account)
-resource "azurerm_role_assignment" "platform_admin_users_azure_ai_user_account" {
-  for_each = toset(var.platform_admin_user_object_ids)
-
-  scope                = var.ai_foundry_account_id
-  role_definition_name = "Azure AI User"
-  principal_id         = each.value
-}
-
-# Azure AI User role for platform admin users (AI Foundry Project)
-resource "azurerm_role_assignment" "platform_admin_users_azure_ai_user_project" {
-  for_each = toset(var.platform_admin_user_object_ids)
-
-  scope                = var.ai_foundry_project_id
-  role_definition_name = "Azure AI User"
-  principal_id         = each.value
-}
-
 # Key Vault access for platform admin users (if Key Vault created)
 resource "azurerm_role_assignment" "platform_admin_users_key_vault_admin" {
   for_each = var.create_key_vault ? toset(var.platform_admin_user_object_ids) : []
@@ -209,20 +206,28 @@ resource "azurerm_role_assignment" "platform_admin_users_resource_group_reader" 
   role_definition_name = "Reader"
   principal_id         = each.value
 
-  # Prevent conflicts if role assignment already exists
   lifecycle {
     create_before_destroy = false
   }
 
-  # Add a delay to ensure other resources are created first
   depends_on = [
     azurerm_role_assignment.platform_admin_users_storage_blob_data_contributor
   ]
 }
 
 # =============================================================================
-# Platform Admin Groups - Essential Permissions Only
+# Platform Admin Groups - Foundry Owner Role + Data Plane Access
+# Per docs: Use Microsoft Entra groups to simplify role assignments
 # =============================================================================
+
+# Foundry Owner role for platform admin groups (Foundry account scope)
+resource "azurerm_role_assignment" "platform_admin_groups_foundry_owner_account" {
+  for_each = toset(var.platform_admin_group_object_ids)
+
+  scope              = var.ai_foundry_account_id
+  role_definition_id = local.foundry_owner_role_id
+  principal_id       = each.value
+}
 
 # Storage Blob Data Contributor role for platform admin groups
 resource "azurerm_role_assignment" "platform_admin_groups_storage_blob_data_contributor" {
@@ -233,7 +238,7 @@ resource "azurerm_role_assignment" "platform_admin_groups_storage_blob_data_cont
   principal_id         = each.value
 }
 
-# Storage Blob Data Owner role for platform admin groups (simplified)
+# Storage Blob Data Owner role for platform admin groups
 resource "azurerm_role_assignment" "platform_admin_groups_storage_blob_data_owner" {
   for_each = toset(var.platform_admin_group_object_ids)
 
@@ -260,43 +265,6 @@ resource "azurerm_role_assignment" "platform_admin_groups_search_service_contrib
   principal_id         = each.value
 }
 
-# Cognitive Services User role for platform admin groups (AI Foundry Account)
-# This role is essential for group members to interact with AI services
-resource "azurerm_role_assignment" "platform_admin_groups_cognitive_services_user_account" {
-  for_each = toset(var.platform_admin_group_object_ids)
-
-  scope                = var.ai_foundry_account_id
-  role_definition_name = "Cognitive Services User"
-  principal_id         = each.value
-}
-
-# Cognitive Services User role for platform admin groups (AI Foundry Project)
-resource "azurerm_role_assignment" "platform_admin_groups_cognitive_services_user_project" {
-  for_each = toset(var.platform_admin_group_object_ids)
-
-  scope                = var.ai_foundry_project_id
-  role_definition_name = "Cognitive Services User"
-  principal_id         = each.value
-}
-
-# Azure AI User role for platform admin groups (AI Foundry Account)
-resource "azurerm_role_assignment" "platform_admin_groups_azure_ai_user_account" {
-  for_each = toset(var.platform_admin_group_object_ids)
-
-  scope                = var.ai_foundry_account_id
-  role_definition_name = "Azure AI User"
-  principal_id         = each.value
-}
-
-# Azure AI User role for platform admin groups (AI Foundry Project)
-resource "azurerm_role_assignment" "platform_admin_groups_azure_ai_user_project" {
-  for_each = toset(var.platform_admin_group_object_ids)
-
-  scope                = var.ai_foundry_project_id
-  role_definition_name = "Azure AI User"
-  principal_id         = each.value
-}
-
 # Key Vault access for platform admin groups (if Key Vault created)
 resource "azurerm_role_assignment" "platform_admin_groups_key_vault_admin" {
   for_each = var.create_key_vault ? toset(var.platform_admin_group_object_ids) : []
@@ -314,12 +282,10 @@ resource "azurerm_role_assignment" "platform_admin_groups_resource_group_reader"
   role_definition_name = "Reader"
   principal_id         = each.value
 
-  # Prevent conflicts if role assignment already exists
   lifecycle {
     create_before_destroy = false
   }
 
-  # Add a delay to ensure other resources are created first
   depends_on = [
     azurerm_role_assignment.platform_admin_groups_storage_blob_data_contributor
   ]

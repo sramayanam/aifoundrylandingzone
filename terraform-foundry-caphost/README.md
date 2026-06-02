@@ -104,9 +104,8 @@ delegation {
    environment  = "dev"
    location     = "eastus2"
    
-   # Subscription IDs
+   # Subscription ID
    subscription_id_resources = "your-workload-subscription-id"
-   subscription_id_infra     = "your-infrastructure-subscription-id"
    
    # Resource groups
    resource_group_name_resources = "rg-agents-secured-caphost"
