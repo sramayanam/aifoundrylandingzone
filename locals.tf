@@ -16,8 +16,8 @@ locals {
     ProjectFriendly = var.project_friendly_name
     ManagedBy       = "Terraform"
     CreatedDate     = formatdate("YYYY-MM-DD", timestamp())
-    Repository      = "terraform-foundry-agent-simplified"
-    DeploymentType  = "NoCapabilityHosts"
+    Repository      = "terraform-foundry-simplified"
+    DeploymentType  = "Microsoft Foundry - Simplified"
   })
 
   # Environment-specific configurations (simplified without Cosmos DB settings)

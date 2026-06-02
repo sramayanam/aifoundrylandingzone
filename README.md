@@ -1,8 +1,8 @@
-# Azure AI Foundry Infrastructure
+# Microsoft Foundry Infrastructure
 
-> **Complete Azure AI Foundry Terraform Configurations** - Deploy AI Foundry with or without capability hosts
+> **Complete Microsoft Foundry Terraform Configurations** - Deploy Microsoft Foundry with or without capability hosts
 
-This repository provides production-ready Terraform configurations for deploying Azure AI Foundry with private networking and cross-subscription support.
+This repository provides production-ready Terraform configurations for deploying Microsoft Foundry (formerly Azure AI Foundry) with private networking and cross-subscription support.
 
 ## 🚀 Deployment Options
 
@@ -12,6 +12,8 @@ Choose the configuration that best fits## 📁 Repository Structur## 📚 Additi
 **Simplified configuration** - Cost-optimized deployment without compute infrastructure
 
 - ✅ **Lower cost** (~30% reduction vs capability hosts)
+- ✅ **Latest API versions** (2025-06-01 GA)
+- ✅ **GPT-4o (2024-11-20)** - Latest model version
 - ❌ No Cosmos DB for conversation storage
 
 **Start here** → [Continue with current configuration](#what-this-deploys)
@@ -29,9 +31,9 @@ Choose the configuration that best fits## 📁 Repository Structur## 📚 Additi
 
 ## ✨ What This Deploys
 
-This deployment provides a **cost-optimized** Azure AI Foundry setup with:
+This deployment provides a **cost-optimized** Microsoft Foundry setup with:
 
-- **Azure AI Foundry Hub & Project** - Core AI platform with GPT-4o model
+- **Microsoft Foundry Hub & Project** - Core AI platform with GPT-4o model (2024-11-20)
 - **Private networking** - Secure connectivity with private endpoints  
 - **Cross-subscription support** - Separate workload and infrastructure subscriptions
 - **Storage & Search** - Integrated storage account and AI search service
@@ -43,16 +45,16 @@ This deployment provides a **cost-optimized** Azure AI Foundry setup with:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                     Azure AI Foundry                        │
+│                    Microsoft Foundry                         │
 │  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐   │
-│  │ AI Foundry   │    │   Storage    │    │  AI Search   │   │
-│  │              │    │   Account    │    │   Service    │   │
+│  │  AI Foundry  │    │   Storage    │    │  AI Search   │   │
+│  │   Account    │    │   Account    │    │   Service    │   │
 │  │              │    │              │    │              │   │
 │  └──────────────┘    └──────────────┘    └──────────────┘   │
 │          │                    │                    │        │
 │          ▼                    ▼                    ▼        │
 │  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐   │
-│  │ AI Foundry   │    │   Private    │    │   Private    │   │
+│  │  AI Foundry  │    │   Private    │    │   Private    │   │
 │  │   Project    │    │  Endpoint    │    │  Endpoint    │   │
 │  │              │    │   (Storage)  │    │  (Search)    │   │
 │  └──────────────┘    └──────────────┘    └──────────────┘   │
@@ -111,7 +113,7 @@ graph TB
 - **Existing Network**: VNet with subnets for private endpoints
 - **DNS Zones**: Private DNS zones created and linked to VNet
 - **Permissions**: Contributor access to both subscriptions
-- **Tools**: Terraform >= 1.5.0, Azure CLI
+- **Tools**: Terraform >= 1.12.0, Azure CLI, AzAPI provider >= 2.5
 
 ### Required Private DNS Zones
 
@@ -274,7 +276,7 @@ This simplified deployment is ideal for:
 - **Proof of concepts** - Quick AI platform setup without complex infrastructure
 - **Simple AI applications** - Basic chat, search, and generation workloads
 - **Cost-conscious deployments** - When capability hosts aren't required
-- **Learning and experimentation** - Understanding AI Foundry fundamentals
+- **Learning and experimentation** - Understanding Microsoft Foundry fundamentals
 
 ## ⚠️ Limitations
 
@@ -345,9 +347,9 @@ az account list --query "[].{Name:name, Id:id, State:state}"
 - Check existing resources if deployment fails
 
 **OpenAI deployment failures**:
-- Check regional availability for GPT-4o model
+- Check regional availability for GPT-4o model version `2024-11-20`
 - Verify subscription quotas for OpenAI services
-- Validate model versions and SKU availability
+- Validate model versions and SKU availability in your region
 
 **RBAC permission errors**:
 - Verify managed identity roles and assignments
@@ -384,12 +386,14 @@ terraform-foundry-nocaphost/          # ← You are here
 - **🔧 Shared Modules:** [modules/](./modules/) directory
 - **⚙️ CI/CD Pipeline:** [.github/workflows/](.github/workflows/)
 
-## �📚 Additional Resources
+## 📚 Additional Resources
 
-- [Azure AI Foundry Documentation](https://docs.microsoft.com/azure/ai-foundry/)
-- [Azure OpenAI Service](https://docs.microsoft.com/azure/cognitive-services/openai/)
-- [Azure AI Search](https://docs.microsoft.com/azure/search/)
-- [Azure Private Endpoints](https://docs.microsoft.com/azure/private-link/)
+- [Microsoft Foundry Documentation](https://learn.microsoft.com/azure/foundry/)
+- [Microsoft Foundry Terraform Samples](https://github.com/microsoft-foundry/foundry-samples/tree/main/infrastructure/infrastructure-setup-terraform)
+- [Azure OpenAI Service](https://learn.microsoft.com/azure/ai-services/openai/)
+- [Azure AI Search](https://learn.microsoft.com/azure/search/)
+- [Azure Private Endpoints](https://learn.microsoft.com/azure/private-link/)
+- [Terraform AzAPI Provider](https://registry.terraform.io/providers/Azure/azapi/latest)
 - [Terraform Azure Provider](https://registry.terraform.io/providers/hashicorp/azurerm/latest)
 
 ## 🤝 Contributing

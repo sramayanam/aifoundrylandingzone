@@ -1,5 +1,5 @@
 # =============================================================================
-# Azure AI Foundry Infrastructure - Simplified NoCapabilityHosts Deployment
+# Microsoft Foundry Infrastructure - Simplified Deployment (No Capability Hosts)
 # =============================================================================
 
 # Random string for unique resource naming
@@ -198,7 +198,7 @@ resource "azurerm_storage_account" "storage_account" {
 resource "azapi_resource" "ai_search" {
   provider = azapi.workload_subscription
 
-  type                      = "Microsoft.Search/searchServices@2024-06-01-preview"
+  type                      = "Microsoft.Search/searchServices@2025-05-01"
   name                      = "${var.project_name}-${local.env_short}-${random_string.unique.result}-srch"
   parent_id                 = "/subscriptions/${var.subscription_id_resources}/resourceGroups/${var.resource_group_name_resources}"
   location                  = var.location
@@ -261,7 +261,7 @@ resource "azapi_resource" "ai_search" {
 resource "azapi_resource" "ai_foundry" {
   provider = azapi.workload_subscription
 
-  type                      = "Microsoft.CognitiveServices/accounts@2025-04-01-preview"
+  type                      = "Microsoft.CognitiveServices/accounts@2025-06-01"
   name                      = "${var.project_name}-${local.env_short}-${random_string.unique.result}-ai"
   parent_id                 = "/subscriptions/${var.subscription_id_resources}/resourceGroups/${var.resource_group_name_resources}"
   location                  = var.location
@@ -330,7 +330,7 @@ resource "azurerm_cognitive_deployment" "aifoundry_deployment_gpt_4o" {
   model {
     format  = "OpenAI"
     name    = "gpt-4o"
-    version = "2024-05-13"
+    version = "2024-11-20"
   }
 
   # Rate limiting (environment-dependent)
@@ -355,6 +355,9 @@ resource "azapi_resource" "ai_foundry_project" {
 
   body = {
     kind = "AIServices"
+    sku = {
+      name = "S0"
+    }
     identity = {
       type = var.enable_managed_identity ? "SystemAssigned" : "None"
     }
@@ -396,7 +399,7 @@ resource "time_sleep" "wait_project_identities" {
 resource "azapi_resource" "conn_storage" {
   provider = azapi.workload_subscription
 
-  type                      = "Microsoft.CognitiveServices/accounts/projects/connections@2025-04-01-preview"
+  type                      = "Microsoft.CognitiveServices/accounts/projects/connections@2025-06-01"
   name                      = azurerm_storage_account.storage_account.name
   parent_id                 = azapi_resource.ai_foundry_project.id
   schema_validation_enabled = false
@@ -408,14 +411,9 @@ resource "azapi_resource" "conn_storage" {
   body = {
     name = azurerm_storage_account.storage_account.name
     properties = {
-      category                    = "AzureStorageAccount"
-      target                      = azurerm_storage_account.storage_account.primary_blob_endpoint
-      authType                    = "AAD"
-      useWorkspaceManagedIdentity = false
-      isSharedToAll               = false
-      sharedUserList              = []
-      peRequirement               = "NotRequired"
-      peStatus                    = "NotApplicable"
+      category = "AzureStorageAccount"
+      target   = azurerm_storage_account.storage_account.primary_blob_endpoint
+      authType = "AAD"
       metadata = {
         ApiType    = "Azure"
         ResourceId = azurerm_storage_account.storage_account.id
@@ -433,7 +431,7 @@ resource "azapi_resource" "conn_storage" {
 resource "azapi_resource" "conn_aisearch" {
   provider = azapi.workload_subscription
 
-  type                      = "Microsoft.CognitiveServices/accounts/projects/connections@2025-04-01-preview"
+  type                      = "Microsoft.CognitiveServices/accounts/projects/connections@2025-06-01"
   name                      = azapi_resource.ai_search.name
   parent_id                 = azapi_resource.ai_foundry_project.id
   schema_validation_enabled = false
@@ -445,21 +443,14 @@ resource "azapi_resource" "conn_aisearch" {
   body = {
     name = azapi_resource.ai_search.name
     properties = {
-      category                    = "CognitiveSearch"
-      target                      = "https://${azapi_resource.ai_search.name}.search.windows.net/"
-      authType                    = "AAD"
-      useWorkspaceManagedIdentity = false
-      isSharedToAll               = false
-      sharedUserList              = []
-      peRequirement               = "NotRequired"
-      peStatus                    = "NotApplicable"
+      category = "CognitiveSearch"
+      target   = "https://${azapi_resource.ai_search.name}.search.windows.net"
+      authType = "AAD"
       metadata = {
-        type                 = "azure_ai_search"
-        ApiType              = "Azure"
-        ResourceId           = azapi_resource.ai_search.id
-        ApiVersion           = "2024-05-01-preview"
-        DeploymentApiVersion = "2023-11-01"
-        location             = var.location
+        ApiType    = "Azure"
+        ApiVersion = "2025-05-01-preview"
+        ResourceId = azapi_resource.ai_search.id
+        location   = var.location
       }
     }
   }
@@ -473,7 +464,7 @@ resource "azapi_resource" "conn_aisearch" {
 resource "azapi_resource" "conn_ai_services" {
   provider = azapi.workload_subscription
 
-  type                      = "Microsoft.CognitiveServices/accounts/projects/connections@2025-04-01-preview"
+  type                      = "Microsoft.CognitiveServices/accounts/projects/connections@2025-06-01"
   name                      = azapi_resource.ai_foundry.name
   parent_id                 = azapi_resource.ai_foundry_project.id
   schema_validation_enabled = false
@@ -485,14 +476,9 @@ resource "azapi_resource" "conn_ai_services" {
   body = {
     name = azapi_resource.ai_foundry.name
     properties = {
-      category                    = "AIServices"
-      target                      = azapi_resource.ai_foundry.output.properties.endpoint
-      authType                    = "AAD"
-      useWorkspaceManagedIdentity = false
-      isSharedToAll               = false
-      sharedUserList              = []
-      peRequirement               = "NotRequired"
-      peStatus                    = "NotApplicable"
+      category = "AIServices"
+      target   = azapi_resource.ai_foundry.output.properties.endpoint
+      authType = "AAD"
       metadata = {
         ApiType    = "Azure"
         ResourceId = azapi_resource.ai_foundry.id

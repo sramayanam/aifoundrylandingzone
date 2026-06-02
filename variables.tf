@@ -24,7 +24,7 @@ variable "project_name" {
 variable "project_friendly_name" {
   description = "Human-readable project name"
   type        = string
-  default     = "AI Foundry Agent Project - Simplified"
+  default     = "Microsoft Foundry Project - Simplified"
 
   validation {
     condition     = length(var.project_friendly_name) <= 100
@@ -33,9 +33,9 @@ variable "project_friendly_name" {
 }
 
 variable "project_description" {
-  description = "Description of the AI Foundry project"
+  description = "Description of the Microsoft Foundry project"
   type        = string
-  default     = "Azure AI Foundry project for intelligent agents - simplified deployment without capability hosts"
+  default     = "Microsoft Foundry project for intelligent agents - simplified deployment without capability hosts"
 
   validation {
     condition     = length(var.project_description) <= 500
@@ -60,7 +60,7 @@ variable "location" {
 }
 
 variable "resource_group_name_resources" {
-  description = "Name of the resource group for AI Foundry resources"
+  description = "Name of the resource group for Microsoft Foundry resources"
   type        = string
 
   validation {
@@ -211,13 +211,13 @@ variable "search_partition_count" {
 }
 
 variable "ai_foundry_sku" {
-  description = "AI Foundry service SKU"
+  description = "Microsoft Foundry service SKU"
   type        = string
   default     = "S0"
 
   validation {
     condition     = contains(["F0", "S0"], var.ai_foundry_sku)
-    error_message = "AI Foundry SKU must be either F0 (free) or S0 (standard)."
+    error_message = "Microsoft Foundry SKU must be either F0 (free) or S0 (standard)."
   }
 }
 
