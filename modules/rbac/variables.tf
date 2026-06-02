@@ -60,11 +60,6 @@ variable "ai_foundry_account_id" {
   type        = string
 }
 
-variable "ai_foundry_project_id" {
-  description = "AI Foundry project resource ID"
-  type        = string
-}
-
 variable "key_vault_id" {
   description = "Key Vault resource ID (if created)"
   type        = string

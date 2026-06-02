@@ -14,10 +14,8 @@ data "azurerm_client_config" "current" {}
 locals {
   # Microsoft Foundry built-in role definition GUIDs
   # Use GUIDs to avoid issues during the role rename rollout
-  foundry_user_role_id            = "/providers/Microsoft.Authorization/roleDefinitions/53ca6127-db72-4b80-b1b0-d745d6d5456d"
-  foundry_owner_role_id           = "/providers/Microsoft.Authorization/roleDefinitions/c883944f-8b7b-4483-af10-35834be79c4a"
-  foundry_account_owner_role_id   = "/providers/Microsoft.Authorization/roleDefinitions/e47c6f54-e4a2-4754-9501-8e0985b135e1"
-  foundry_project_manager_role_id = "/providers/Microsoft.Authorization/roleDefinitions/eadc314b-1a2d-4efa-be10-5d325db5065e"
+  foundry_user_role_id  = "/providers/Microsoft.Authorization/roleDefinitions/53ca6127-db72-4b80-b1b0-d745d6d5456d"
+  foundry_owner_role_id = "/providers/Microsoft.Authorization/roleDefinitions/c883944f-8b7b-4483-af10-35834be79c4a"
 }
 
 # =============================================================================

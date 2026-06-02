@@ -512,7 +512,6 @@ module "rbac" {
   search_service_id     = azapi_resource.ai_search.id
   search_service_name   = azapi_resource.ai_search.name
   ai_foundry_account_id = azapi_resource.ai_foundry.id
-  ai_foundry_project_id = azapi_resource.ai_foundry_project.id
   key_vault_id          = try(module.security.key_vault_id, null)
 
   # Security features
