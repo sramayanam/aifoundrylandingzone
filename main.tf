@@ -311,30 +311,31 @@ resource "azapi_resource" "ai_foundry" {
 }
 
 # OpenAI GPT-4o deployment
-resource "azurerm_cognitive_deployment" "aifoundry_deployment_gpt_4o" {
-  provider = azurerm.workload_subscription
+resource "azapi_resource" "aifoundry_deployment_gpt_4o" {
+  provider = azapi.workload_subscription
+
+  type      = "Microsoft.CognitiveServices/accounts/deployments@2025-06-01"
+  name      = "gpt-4o"
+  parent_id = azapi_resource.ai_foundry.id
+
+  body = {
+    sku = {
+      name     = local.environment_config[var.environment].openai_sku
+      capacity = local.environment_config[var.environment].openai_capacity
+    }
+    properties = {
+      model = {
+        format  = "OpenAI"
+        name    = "gpt-4o"
+        version = "2024-11-20"
+      }
+    }
+  }
 
   depends_on = [
     azapi_resource.ai_foundry,
     module.networking
   ]
-
-  name                 = "gpt-4o"
-  cognitive_account_id = azapi_resource.ai_foundry.id
-
-  sku {
-    name     = local.environment_config[var.environment].openai_sku
-    capacity = local.environment_config[var.environment].openai_capacity
-  }
-
-  model {
-    format  = "OpenAI"
-    name    = "gpt-4o"
-    version = "2024-11-20"
-  }
-
-  # Rate limiting (environment-dependent)
-  # Content filtering enabled by default
 }
 
 

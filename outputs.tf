@@ -68,10 +68,10 @@ output "ai_foundry_project" {
 output "openai_deployment" {
   description = "OpenAI deployment information"
   value = {
-    id            = azurerm_cognitive_deployment.aifoundry_deployment_gpt_4o.id
-    name          = azurerm_cognitive_deployment.aifoundry_deployment_gpt_4o.name
-    model_name    = azurerm_cognitive_deployment.aifoundry_deployment_gpt_4o.model[0].name
-    model_version = azurerm_cognitive_deployment.aifoundry_deployment_gpt_4o.model[0].version
+    id            = azapi_resource.aifoundry_deployment_gpt_4o.id
+    name          = "gpt-4o"
+    model_name    = "gpt-4o"
+    model_version = "2024-11-20"
     endpoint      = "https://${azapi_resource.ai_foundry.name}.cognitiveservices.azure.com/"
   }
 }
@@ -127,7 +127,7 @@ output "deployment_summary" {
     ai_foundry_project_name = azapi_resource.ai_foundry_project.name
     storage_account_name    = azurerm_storage_account.storage_account.name
     ai_search_endpoint      = "https://${azapi_resource.ai_search.name}.search.windows.net/"
-    openai_deployment_name  = azurerm_cognitive_deployment.aifoundry_deployment_gpt_4o.name
+    openai_deployment_name  = "gpt-4o"
 
     # Private endpoint information (if enabled)
     private_endpoints_enabled = var.enable_private_endpoints
@@ -214,9 +214,9 @@ output "application_integration" {
     project_principal_id = azapi_resource.ai_foundry_project.output.identity.principalId
 
     # Model deployment
-    openai_deployment_name = azurerm_cognitive_deployment.aifoundry_deployment_gpt_4o.name
-    openai_model_name      = azurerm_cognitive_deployment.aifoundry_deployment_gpt_4o.model[0].name
-    openai_model_version   = azurerm_cognitive_deployment.aifoundry_deployment_gpt_4o.model[0].version
+    openai_deployment_name = "gpt-4o"
+    openai_model_name      = "gpt-4o"
+    openai_model_version   = "2024-11-20"
 
     # Integration notes
     deployment_notes = "Use the Microsoft Foundry SDK (azure-ai-projects) or Azure AI SDK for application integration."
